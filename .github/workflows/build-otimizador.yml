@@ -12,7 +12,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   validar-e-empacotar:
@@ -104,3 +104,11 @@ jobs:
           path: pacote/
           if-no-files-found: error
           retention-days: 14
+
+      - name: Publicar Release permanente
+        shell: powershell
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          $tag = "hs-tech-3.6.0-build-$env:GITHUB_RUN_NUMBER"
+          gh release create $tag pacote/* --repo $env:GITHUB_REPOSITORY --title "HS-Tech 3.6.0 (Build $env:GITHUB_RUN_NUMBER)" --notes "Executável portátil oficial HS-Tech. Gerado automaticamente após validação e compilação no Windows GitHub Actions."
